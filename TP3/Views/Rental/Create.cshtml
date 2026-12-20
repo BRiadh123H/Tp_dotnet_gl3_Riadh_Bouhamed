@@ -1,0 +1,22 @@
+@model TP3.Models.RentalCreateViewModel
+
+<h1>Louer un film</h1>
+<p>Film : <strong>@Model.MovieName</strong></p>
+
+<form asp-action="Create" method="post" style="max-width:400px">
+    <input asp-for="MovieId" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="CustomerId" class="form-label">Client</label>
+        <select asp-for="CustomerId" class="form-select" asp-items="@ViewBag.Customers">
+            <option value="">-- Sélectionner un client --</option>
+        </select>
+        <span asp-validation-for="CustomerId" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-success">Confirmer la location</button>
+    <a asp-controller="Movie" asp-action="Details" asp-route-id="@Model.MovieId" class="btn btn-secondary">Annuler</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

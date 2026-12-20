@@ -1,0 +1,39 @@
+
+@model IEnumerable<TP4.Models.Genre>
+
+<h1>Genres</h1>
+@if (TempData["GenreError"] is string genreError)
+{
+    <div class="alert alert-warning">@genreError</div>
+}
+
+@if (User.IsInRole("Admin"))
+{
+    <p><a asp-action="Create" class="btn btn-primary">Create New Genre</a></p>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Name</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var genre in Model)
+        {
+            <tr>
+                <td>@genre.Id</td>
+                <td>@genre.Name</td>
+                <td>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-action="Edit" asp-route-id="@genre.Id" class="btn btn-warning btn-sm">Modifier</a>
+                        <a asp-action="Delete" asp-route-id="@genre.Id" class="btn btn-danger btn-sm">Supprimer</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

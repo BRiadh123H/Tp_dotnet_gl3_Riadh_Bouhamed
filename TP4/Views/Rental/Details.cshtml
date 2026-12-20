@@ -1,0 +1,12 @@
+@model TP4.Models.RentalDetailsVm
+
+<h1>Détail de la location</h1>
+<dl class="row">
+    <dt class="col-sm-3">Film</dt>
+    <dd class="col-sm-9">@Model.MovieName</dd>
+    <dt class="col-sm-3">Loué le</dt>
+    <dd class="col-sm-9">@Model.RentedAt.ToLocalTime().ToString("g")</dd>
+    <dt class="col-sm-3">Rendu le</dt>
+    <dd class="col-sm-9">@(Model.ReturnedAt?.ToLocalTime().ToString("g") ?? "En cours")</dd>
+</dl>
+<a asp-action="MesLocations" class="btn btn-secondary">Retour à mes locations</a>

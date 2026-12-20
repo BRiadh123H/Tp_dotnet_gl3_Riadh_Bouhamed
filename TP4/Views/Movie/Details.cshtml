@@ -1,0 +1,122 @@
+@model TP4.Models.MovieDetailsViewModel
+
+<h1>Movie Details</h1>
+@if (TempData["RentalError"] is string rentalError)
+{
+    <div class="alert alert-warning">@rentalError</div>
+}
+
+<div>
+    <h4>Movie</h4>
+    <hr />
+
+    <dl class="row">
+        <dt class="col-sm-2">Id</dt>
+        <dd class="col-sm-10">@Model.Movie.Id</dd>
+
+        <dt class="col-sm-2">Name</dt>
+        <dd class="col-sm-10">@Model.Movie.Name</dd>
+
+        <dt class="col-sm-2">Genre</dt>
+        <dd class="col-sm-10">@Model.Movie.Genre?.Name</dd>
+
+        <dt class="col-sm-2">Disponibilité</dt>
+        <dd class="col-sm-10">@(Model.Movie.IsAvailable ? "Disponible" : "Indisponible")</dd>
+    </dl>
+</div>
+
+@if (Model.Movie.IsAvailable && User.IsInRole("Customer"))
+{
+    <form asp-controller="Rental" asp-action="Louer" asp-route-movieId="@Model.Movie.Id" method="post" class="d-inline">
+        <button type="submit" class="btn btn-success btn-sm">Louer ce film</button>
+    </form>
+}
+else if (Model.Movie.IsAvailable && User.Identity?.IsAuthenticated != true)
+{
+    <a asp-area="Identity" asp-page="/Account/Login"
+       asp-route-returnUrl="@Url.Action("Details", "Movie", new { id = Model.Movie.Id })"
+       class="btn btn-success btn-sm">Connectez-vous pour louer</a>
+}
+@if (User.IsInRole("Admin"))
+{
+    <a asp-action="Edit" asp-route-id="@Model.Movie.Id" class="btn btn-warning btn-sm">Edit</a>
+    <a asp-action="Delete" asp-route-id="@Model.Movie.Id" class="btn btn-danger btn-sm">Delete</a>
+}
+<a asp-action="Index" class="btn btn-secondary btn-sm">Back to List</a>
+
+@if (Model.IsReviewStoreAvailable)
+{
+    <hr />
+    <h2>Avis</h2>
+    <p>
+        Note moyenne :
+        @if (Model.AverageRating.HasValue)
+        {
+            @Model.AverageRating.Value.ToString("0.0")<text> / 5</text>
+        }
+        else
+        {
+            <text>Aucune note</text>
+        }
+    </p>
+
+    @if (Model.Reviews.Count == 0)
+    {
+        <p>Aucun avis pour le moment.</p>
+    }
+    else
+    {
+        @foreach (var review in Model.Reviews)
+        {
+            <article class="card mb-2">
+                <div class="card-body">
+                    <h3 class="h6">@review.Rating / 5 — @review.Language</h3>
+                    <p>@review.Comment</p>
+                    @if (review.Spoiler)
+                    {
+                        <span class="badge bg-warning text-dark">Contient un spoiler</span>
+                    }
+                    @if (review.Tags.Count > 0)
+                    {
+                        <p class="mb-0"><small>Mots-clés : @string.Join(", ", review.Tags)</small></p>
+                    }
+                </div>
+            </article>
+        }
+    }
+
+    <h3>Ajouter un avis</h3>
+    <form asp-action="AddReview" method="post" class="mb-4" style="max-width:600px">
+        <input asp-for="NewReview.MovieId" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3">
+            <label asp-for="NewReview.Rating" class="form-label">Note (1 à 5)</label>
+            <input asp-for="NewReview.Rating" class="form-control" />
+            <span asp-validation-for="NewReview.Rating" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="NewReview.Comment" class="form-label">Commentaire</label>
+            <textarea asp-for="NewReview.Comment" class="form-control"></textarea>
+            <span asp-validation-for="NewReview.Comment" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="NewReview.Tags" class="form-label">Mots-clés (séparés par des virgules)</label>
+            <input asp-for="NewReview.Tags" class="form-control" />
+            <span asp-validation-for="NewReview.Tags" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="NewReview.Language" class="form-label">Langue</label>
+            <input asp-for="NewReview.Language" class="form-control" />
+            <span asp-validation-for="NewReview.Language" class="text-danger"></span>
+        </div>
+        <div class="form-check mb-3">
+            <input asp-for="NewReview.Spoiler" class="form-check-input" />
+            <label asp-for="NewReview.Spoiler" class="form-check-label">Contient un spoiler</label>
+        </div>
+        <button type="submit" class="btn btn-primary">Publier l'avis</button>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

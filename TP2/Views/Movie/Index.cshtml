@@ -1,0 +1,98 @@
+
+@model IEnumerable<TP2.Models.Movie>
+
+@{
+    int currentPage = ViewBag.CurrentPage;
+    int totalPages = ViewBag.TotalPages;
+}
+
+<h1>Movies</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Add Movie</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>
+                <a asp-action="Index"
+                   asp-route-sortOrder="@ViewBag.NextSortOrder">
+                    Name ↕
+                </a>
+            </th>
+            <th>Genre</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var movie in Model)
+        {
+            <tr>
+                <td>@movie.Id</td>
+                <td>@movie.Name</td>
+                <td>@movie.Genre?.Name</td>
+                <td>
+                    <a asp-action="Details"
+                       asp-route-id="@movie.Id"
+                       class="btn btn-info btn-sm">
+                        Details
+                    </a>
+                    <a asp-action="Edit"
+                       asp-route-id="@movie.Id"
+                       class="btn btn-warning btn-sm">
+                        Edit
+                    </a>
+                    <a asp-action="Delete"
+                       asp-route-id="@movie.Id"
+                       class="btn btn-danger btn-sm">
+                        Delete
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (totalPages > 0)
+{
+    <nav>
+        <ul class="pagination">
+
+            <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-page="@(currentPage - 1)"
+                   asp-route-sortOrder="@ViewBag.SortOrder">
+                    Previous
+                </a>
+            </li>
+
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == currentPage ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-page="@i"
+                       asp-route-sortOrder="@ViewBag.SortOrder">
+                        @i
+                    </a>
+                </li>
+            }
+
+            <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-page="@(currentPage + 1)"
+                   asp-route-sortOrder="@ViewBag.SortOrder">
+                    Next
+                </a>
+            </li>
+
+        </ul>
+    </nav>
+}
+
+<p>Page @currentPage of @totalPages</p>

@@ -1,0 +1,29 @@
+@model List<Movie>
+
+<h2 class="mb-4">Films</h2>
+
+<div class="row">
+    @foreach (var m in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">@m.Name</h5>
+                    <p class="text-muted mb-2">@m.GenreName • @m.ReleaseYear • ⭐ @m.Rating.ToString("0.0")</p>
+                    @if (m.IsAvailable)
+                    {
+                        <span class="badge bg-success">Disponible</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">Loué</span>
+                    }
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a class="btn btn-outline-primary btn-sm"
+                       asp-action="Details" asp-route-id="@m.Id">Détails</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

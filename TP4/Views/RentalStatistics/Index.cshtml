@@ -1,0 +1,27 @@
+@model TP4.Models.RentalStatisticsVm
+
+<h1>Statistiques des locations</h1>
+<p>Moyenne des locations par client : @Model.AverageRentalsPerCustomer.ToString("0.00")</p>
+
+<h2 class="h4">Films les plus loués</h2>
+@if (Model.MostRentedMovies.Count == 0)
+{
+    <p>Aucune location enregistrée.</p>
+}
+else
+{
+    <ul>
+        @foreach (var movie in Model.MostRentedMovies)
+        {
+            <li>@movie.MovieName — @movie.RentalCount location(s)</li>
+        }
+    </ul>
+}
+
+<h2 class="h4">Films jamais loués</h2>
+<ul>
+    @foreach (var movie in Model.NeverRentedMovies)
+    {
+        <li>@movie.Name (@movie.GenreName)</li>
+    }
+</ul>

@@ -1,0 +1,90 @@
+@model TP4.Models.MovieSearchResultVm
+
+@{
+    int totalPages = Model.TotalPages;
+}
+
+<h1>Movies</h1>
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-4">
+        <label for="keyword" class="form-label">Titre</label>
+        <input id="keyword" name="keyword" value="@Model.Keyword" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label for="genreId" class="form-label">Genre</label>
+        <select id="genreId" name="genreId" class="form-select"
+                asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList(Model.Genres, "Id", "Name", Model.GenreId))">
+            <option value="">Tous les genres</option>
+        </select>
+    </div>
+    <div class="col-md-3 form-check ms-2">
+        <input asp-for="OnlyAvailable" class="form-check-input" />
+        <label asp-for="OnlyAvailable" class="form-check-label">Disponibles uniquement</label>
+    </div>
+    <div class="col-md-1">
+        <button type="submit" class="btn btn-primary">Filtrer</button>
+    </div>
+</form>
+
+@if (User.IsInRole("Admin"))
+{
+    <p><a asp-action="Create" class="btn btn-primary">Ajouter un film</a></p>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr><th>Id</th><th>Nom</th><th>Genre</th><th>Disponibilité</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var movie in Model.Movies)
+        {
+            <tr>
+                <td>@movie.Id</td>
+                <td>@movie.Name</td>
+                <td>
+                    <a asp-action="AvailableByGenre" asp-route-genreId="@movie.GenreId">
+                        @movie.GenreName
+                    </a>
+                </td>
+                <td>@(movie.IsAvailable ? "Disponible" : "Indisponible")</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@movie.Id" class="btn btn-info btn-sm">Détails</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-action="Edit" asp-route-id="@movie.Id" class="btn btn-warning btn-sm">Modifier</a>
+                        <a asp-action="Delete" asp-route-id="@movie.Id" class="btn btn-danger btn-sm">Supprimer</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (totalPages > 1)
+{
+    <nav aria-label="Pagination">
+        <ul class="pagination">
+            @for (var pageNumber = 1; pageNumber <= totalPages; pageNumber++)
+            {
+                <li class="page-item @(pageNumber == Model.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@pageNumber"
+                       asp-route-keyword="@Model.Keyword" asp-route-genreId="@Model.GenreId"
+                       asp-route-onlyAvailable="@Model.OnlyAvailable">@pageNumber</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
+
+@if (!string.IsNullOrEmpty(Model.GeneratedSql))
+{
+    <details class="mt-4">
+        <summary>SQL généré par la pagination LINQ</summary>
+        <p>La requête paginée contient OFFSET/FETCH (Skip/Take). La requête matérialisée trop tôt ne contient pas cette pagination SQL.</p>
+        <h3 class="h6">SQL paginé</h3>
+        <pre class="text-wrap"><code>@Model.GeneratedSql</code></pre>
+        <h3 class="h6">SQL avant matérialisation prématurée</h3>
+        <pre class="text-wrap"><code>@Model.PrematureMaterializationSql</code></pre>
+    </details>
+}
