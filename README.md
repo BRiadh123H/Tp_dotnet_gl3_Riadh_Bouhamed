@@ -97,3 +97,4 @@ dotnet run
 ## Compte rendu détaillé (TP4)
 
 Les réponses aux questions **Q1 → Q11**, l'analyse SQL (`ToQueryString()`), et la section *« Ce qui n'a pas marché et comment je l'ai résolu »* se trouvent dans [`TP4/RAPPORT_TP4.md`](TP4/RAPPORT_TP4.md).
+La version PDF du livrable est disponible dans [`TP4/RAPPORT_TP4.pdf`](TP4/RAPPORT_TP4.pdf).
